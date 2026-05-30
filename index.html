@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chestionar Drept</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1e35; --gold: #c9a84c; --gold-light: #e8c97a; --cream: #f7f3ec;
+    --white: #ffffff; --green: #1e7d4f; --green-bg: #d4f0e2;
+    --red: #b53030; --red-bg: #fde8e8; --gray: #5a6475; --border: #ddd5c5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--cream); color: var(--navy); min-height: 100vh; }
+
+  header { background: var(--navy); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { width: 38px; height: 38px; background: var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .logo-text { font-family: 'Playfair Display', serif; color: var(--white); font-size: 1.25rem; }
+  .logo-text span { color: var(--gold); }
+  nav { display: flex; gap: 6px; }
+  nav button { background: none; border: 1.5px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.8); padding: 7px 16px; border-radius: 6px; cursor: pointer; font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem; transition: all 0.2s; }
+  nav button:hover, nav button.active { background: var(--gold); border-color: var(--gold); color: var(--navy); font-weight: 600; }
+
+  .page { display: none; padding: 2.5rem 1.5rem; max-width: 860px; margin: 0 auto; }
+  .page.active { display: block; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--navy); margin-bottom: 0.4rem; }
+  .page-subtitle { color: var(--gray); font-size: 0.95rem; margin-bottom: 2rem; }
+
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 1.2rem; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .card-title::before { content: ''; display: block; width: 4px; height: 20px; background: var(--gold); border-radius: 2px; }
+
+  label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--navy); margin-bottom: 5px; margin-top: 1rem; }
+  label:first-of-type { margin-top: 0; }
+  input[type="text"], textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Source Sans 3', sans-serif; font-size: 0.95rem; color: var(--navy); background: var(--cream); transition: border-color 0.2s; outline: none; }
+  input[type="text"]:focus, textarea:focus { border-color: var(--gold); background: var(--white); }
+  textarea { resize: vertical; min-height: 70px; }
+
+  .answers-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 0.5rem; }
+  .answer-row { display: flex; align-items: center; gap: 10px; background: var(--cream); border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 12px; transition: border-color 0.2s; }
+  .answer-row:focus-within { border-color: var(--gold); }
+  .answer-row .ltr { font-weight: 700; color: var(--navy); width: 20px; flex-shrink: 0; }
+  .answer-row input[type="text"] { flex: 1; border: none; background: transparent; padding: 4px 0; }
+  .answer-row input[type="text"]:focus { border: none; background: transparent; }
+  .answer-row .chk-wrap { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .answer-row .chk-wrap span { font-size: 0.8rem; color: var(--gray); white-space: nowrap; }
+
+  .custom-chk { position: relative; width: 22px; height: 22px; flex-shrink: 0; }
+  .custom-chk input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .custom-chk .box { position: absolute; inset: 0; border: 2px solid var(--border); border-radius: 5px; background: var(--white); transition: all 0.15s; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .custom-chk input:checked + .box { background: var(--green); border-color: var(--green); }
+  .custom-chk .box::after { content: '✓'; color: white; font-size: 13px; font-weight: 700; opacity: 0; transition: opacity 0.15s; }
+  .custom-chk input:checked + .box::after { opacity: 1; }
+
+  .hint-text { font-size: 0.8rem; color: var(--gray); margin-top: 4px; font-style: italic; }
+
+  /* explanation field */
+  .explanation-field { margin-top: 1rem; }
+  .explanation-field textarea { min-height: 80px; font-size: 0.9rem; }
+  .explanation-note { font-size: 0.78rem; color: var(--gray); margin-top: 3px; font-style: italic; }
+
+  .btn { padding: 10px 22px; border: none; border-radius: 8px; font-family: 'Source Sans 3', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: var(--navy); color: var(--white); }
+  .btn-primary:hover { background: #1a2f4f; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .btn-gold { background: var(--gold); color: var(--navy); }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-danger { background: none; border: 1.5px solid var(--red); color: var(--red); padding: 6px 14px; font-size: 0.85rem; }
+  .btn-danger:hover { background: var(--red); color: white; }
+  .btn-sm { padding: 6px 14px; font-size: 0.85rem; }
+  .btn-row { display: flex; gap: 10px; margin-top: 1.2rem; }
+
+  .q-list { list-style: none; }
+  .q-item { display: flex; align-items: flex-start; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: var(--cream); gap: 12px; transition: box-shadow 0.15s; }
+  .q-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .q-num { background: var(--navy); color: var(--gold); font-weight: 700; font-size: 0.8rem; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .q-text { flex: 1; font-size: 0.95rem; line-height: 1.5; }
+  .q-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .empty-state { text-align: center; color: var(--gray); padding: 2rem; font-style: italic; }
+
+  /* ---- QUIZ ---- */
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+  .quiz-score-bar { display: flex; gap: 20px; align-items: center; }
+  .score-badge { display: flex; flex-direction: column; align-items: center; background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 8px 16px; min-width: 80px; }
+  .score-badge .val { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+  .score-badge .lbl { font-size: 0.75rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--gray); margin-bottom: 5px; }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 4px; transition: width 0.4s ease; }
+
+  .question-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .q-badge { background: var(--navy); color: var(--gold); font-family: 'Playfair Display', serif; font-size: 0.85rem; padding: 4px 12px; border-radius: 20px; font-weight: 700; }
+  .q-category { font-size: 0.8rem; color: var(--gray); background: var(--cream); padding: 3px 10px; border-radius: 12px; border: 1px solid var(--border); }
+  .q-multi-hint { font-size: 0.8rem; background: #fff8e6; color: #8a6200; border: 1px solid #e8c97a; padding: 3px 10px; border-radius: 12px; }
+  .question-text { font-size: 1.15rem; font-weight: 600; line-height: 1.6; color: var(--navy); margin-bottom: 1.8rem; }
+
+  .answers-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .answer-btn { width: 100%; text-align: left; padding: 14px 18px; border: 2px solid var(--border); border-radius: 10px; background: var(--cream); cursor: pointer; font-family: 'Source Sans 3', sans-serif; font-size: 1rem; color: var(--navy); display: flex; align-items: center; gap: 14px; transition: all 0.18s; }
+  .answer-btn:hover:not(:disabled):not(.selected) { border-color: var(--gold); background: var(--white); transform: translateX(4px); }
+  .answer-btn .letter { width: 32px; height: 32px; border-radius: 8px; background: var(--navy); color: var(--white); font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.18s; }
+  .answer-btn.selected { border-color: var(--gold); background: #fffbef; }
+  .answer-btn.selected .letter { background: var(--gold); color: var(--navy); }
+  /* After confirm — all-or-nothing: correct answers show green, wrong selections red, rest neutral */
+  .answer-btn.show-correct { border-color: var(--green); background: var(--green-bg); cursor: default; }
+  .answer-btn.show-correct .letter { background: var(--green); color: white; }
+  .answer-btn.show-wrong { border-color: var(--red); background: var(--red-bg); cursor: default; }
+  .answer-btn.show-wrong .letter { background: var(--red); color: white; }
+  .answer-btn.show-neutral { opacity: 0.45; cursor: default; }
+
+  .confirm-row { margin-top: 1.5rem; }
+  .feedback-box { margin-top: 1.2rem; padding: 16px 18px; border-radius: 10px; font-size: 1rem; display: flex; flex-direction: column; gap: 10px; animation: fadeIn 0.3s ease; }
+  .feedback-box.correct { background: var(--green-bg); border: 1.5px solid var(--green); }
+  .feedback-box.wrong { background: var(--red-bg); border: 1.5px solid var(--red); }
+  .feedback-header { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; }
+  .feedback-header.correct { color: var(--green); }
+  .feedback-header.wrong { color: var(--red); }
+  .feedback-icon { font-size: 1.3rem; }
+
+  /* Explanation block shown after confirm */
+  .explanation-block { background: rgba(255,255,255,0.7); border-radius: 8px; padding: 12px 14px; border-left: 3px solid var(--gold); }
+  .explanation-block .expl-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); margin-bottom: 5px; }
+  .explanation-block .expl-text { font-size: 0.95rem; color: var(--navy); line-height: 1.6; }
+
+  .quiz-nav { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+
+  /* Results */
+  .results-card { background: var(--white); border-radius: 16px; border: 1px solid var(--border); padding: 3rem 2rem; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  .result-circle { width: 130px; height: 130px; border-radius: 50%; background: conic-gradient(var(--gold) 0%, var(--gold) var(--pct), var(--border) var(--pct)); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .result-circle-inner { width: 96px; height: 96px; background: var(--white); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .result-pct { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--navy); }
+  .result-sub { font-size: 0.75rem; color: var(--gray); }
+  .result-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .result-msg { color: var(--gray); margin-bottom: 2rem; }
+  .result-stats { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; }
+  .stat { text-align: center; }
+  .stat .n { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; }
+  .stat .n.green { color: var(--green); }
+  .stat .n.red { color: var(--red); }
+  .stat .t { font-size: 0.8rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* Results review list */
+  .review-list { text-align: left; margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+  .review-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 1rem; color: var(--navy); }
+  .review-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; background: var(--cream); }
+  .review-item.r-correct { border-color: var(--green); background: var(--green-bg); }
+  .review-item.r-wrong { border-color: var(--red); background: var(--red-bg); }
+  .review-item-header { display: flex; align-items: flex-start; gap: 10px; }
+  .review-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+  .review-q { font-weight: 600; font-size: 0.95rem; flex: 1; line-height: 1.4; }
+  .review-detail { margin-top: 8px; font-size: 0.88rem; color: var(--gray); padding-left: 28px; line-height: 1.5; }
+  .review-expl { margin-top: 8px; padding: 10px 12px; background: rgba(255,255,255,0.65); border-left: 3px solid var(--gold); border-radius: 6px; font-size: 0.88rem; color: var(--navy); line-height: 1.5; padding-left: 28px; }
+  .review-expl-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); margin-bottom: 3px; }
+
+  .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--navy); color: var(--white); padding: 12px 20px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,0.3); transform: translateY(80px); opacity: 0; transition: all 0.3s; z-index: 100; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.gold { border-left: 4px solid var(--gold); }
+
+  .no-questions { text-align: center; padding: 4rem 2rem; color: var(--gray); }
+  .no-questions .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .no-questions h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--navy); margin-bottom: 0.5rem; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 600px) { .result-stats { gap: 1rem; } header { padding: 0 1rem; } .page { padding: 1.5rem 1rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚖️</div>
+    <div class="logo-text">Chestionar <span>Drept</span></div>
+  </div>
+  <nav>
+    <button class="active" onclick="showPage('quiz',event)">📝 Chestionar</button>
+    <button onclick="showPage('admin',event)">⚙️ Administrare</button>
+  </nav>
+</header>
+
+<!-- QUIZ -->
+<div class="page active" id="page-quiz"><div id="quiz-area"></div></div>
+
+<!-- ADMIN -->
+<div class="page" id="page-admin">
+  <div class="page-title">Administrare întrebări</div>
+  <div class="page-subtitle">Adaugă, editează sau șterge întrebările din chestionar.</div>
+
+  <div class="card">
+    <div class="card-title" id="form-title">Adaugă întrebare nouă</div>
+
+    <label>Întrebarea *</label>
+    <textarea id="f-question" placeholder="Scrie întrebarea aici..."></textarea>
+
+    <label>Categorie (opțional)</label>
+    <input type="text" id="f-category" placeholder="ex: Drept Civil, Drept Penal, Constituțional...">
+
+    <label style="margin-top:1rem">Variante de răspuns — bifează cele corecte ✓</label>
+    <div class="hint-text">Poți bifa 0, 1, 2 sau 3 variante corecte. Completează cel puțin 2 variante.</div>
+    <div class="answers-grid" style="margin-top:10px">
+      <div class="answer-row"><span class="ltr">A.</span><input type="text" id="f-a0" placeholder="Varianta A"><div class="chk-wrap"><label class="custom-chk"><input type="checkbox" id="f-c0"><span class="box"></span></label><span>Corect</span></div></div>
+      <div class="answer-row"><span class="ltr">B.</span><input type="text" id="f-a1" placeholder="Varianta B"><div class="chk-wrap"><label class="custom-chk"><input type="checkbox" id="f-c1"><span class="box"></span></label><span>Corect</span></div></div>
+      <div class="answer-row"><span class="ltr">C.</span><input type="text" id="f-a2" placeholder="Varianta C (opțional)"><div class="chk-wrap"><label class="custom-chk"><input type="checkbox" id="f-c2"><span class="box"></span></label><span>Corect</span></div></div>
+      <div class="answer-row"><span class="ltr">D.</span><input type="text" id="f-a3" placeholder="Varianta D (opțional)"><div class="chk-wrap"><label class="custom-chk"><input type="checkbox" id="f-c3"><span class="box"></span></label><span>Corect</span></div></div>
+    </div>
+
+    <div class="explanation-field">
+      <label>Explicație (opțional)</label>
+      <textarea id="f-explanation" placeholder="Explică de ce aceste răspunsuri sunt corecte, ce articol de lege se aplică, etc. Aceasta va apărea după ce utilizatorul răspunde."></textarea>
+      <div class="explanation-note">Apare după confirmare și în recapitularea de la final.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveQuestion()">💾 Salvează întrebarea</button>
+      <button class="btn btn-sm" onclick="cancelEdit()" id="btn-cancel" style="display:none">✕ Anulează</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Întrebări salvate (<span id="q-count">0</span>)</div>
+    <ul class="q-list" id="q-list"><li class="empty-state">Nu există încă nicio întrebare. Adaugă prima!</li></ul>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let questions = JSON.parse(localStorage.getItem('drept_questions_v3') || '[]');
+let editIndex = -1;
+let quizOrder = [];
+let currentQ = 0;
+let score = 0;
+let wrong = 0;
+let selectedAnswers = new Set();
+let confirmed = false;
+// track results for end review
+let quizResults = []; // [{qIdx, selected:[], isCorrect, q, correctLabels, explanation}]
+
+// ---- NAV ----
+function showPage(id, ev) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (ev) ev.target.classList.add('active');
+  if (id === 'quiz') renderQuiz();
+  if (id === 'admin') renderList();
+}
+
+function toast(msg, gold=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (gold ? ' gold' : '');
+  setTimeout(() => t.className = 'toast', 2600);
+}
+
+// ---- ADMIN ----
+function saveQuestion() {
+  const q = document.getElementById('f-question').value.trim();
+  const cat = document.getElementById('f-category').value.trim();
+  const explanation = document.getElementById('f-explanation').value.trim();
+  const rawAnswers = [0,1,2,3].map(i => document.getElementById('f-a'+i).value.trim());
+  const rawCorrect = [0,1,2,3].map(i => document.getElementById('f-c'+i).checked);
+
+  if (!q) { toast('⚠️ Completează întrebarea!'); return; }
+  if (rawAnswers.filter(v=>v).length < 2) { toast('⚠️ Adaugă cel puțin 2 variante de răspuns!'); return; }
+  for (let i=0;i<4;i++) { if (rawCorrect[i] && !rawAnswers[i]) { toast('⚠️ Ai bifat "Corect" pentru o variantă goală!'); return; } }
+
+  const answers = [];
+  const correct = [];
+  rawAnswers.forEach((a,i) => { if(a){ if(rawCorrect[i]) correct.push(answers.length); answers.push(a); } });
+
+  const obj = { q, cat, answers, correct, explanation };
+
+  if (editIndex >= 0) {
+    questions[editIndex] = obj;
+    toast('✅ Întrebare actualizată!', true);
+    cancelEdit();
+  } else {
+    questions.push(obj);
+    toast('✅ Întrebare adăugată!', true);
+    clearForm();
+  }
+  save(); renderList();
+}
+
+function clearForm() {
+  document.getElementById('f-question').value = '';
+  document.getElementById('f-category').value = '';
+  document.getElementById('f-explanation').value = '';
+  [0,1,2,3].forEach(i => { document.getElementById('f-a'+i).value=''; document.getElementById('f-c'+i).checked=false; });
+}
+
+function editQ(i) {
+  const q = questions[i]; editIndex = i;
+  document.getElementById('f-question').value = q.q;
+  document.getElementById('f-category').value = q.cat||'';
+  document.getElementById('f-explanation').value = q.explanation||'';
+  [0,1,2,3].forEach(idx => {
+    document.getElementById('f-a'+idx).value = q.answers[idx]||'';
+    document.getElementById('f-c'+idx).checked = q.correct.includes(idx);
+  });
+  document.getElementById('form-title').textContent = 'Editează întrebarea #'+(i+1);
+  document.getElementById('btn-cancel').style.display='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function cancelEdit() {
+  editIndex=-1; clearForm();
+  document.getElementById('form-title').textContent='Adaugă întrebare nouă';
+  document.getElementById('btn-cancel').style.display='none';
+}
+
+function deleteQ(i) {
+  if(!confirm('Sigur ștergi această întrebare?')) return;
+  questions.splice(i,1); save(); renderList(); toast('🗑️ Întrebare ștearsă.');
+}
+
+function save() { localStorage.setItem('drept_questions_v3', JSON.stringify(questions)); }
+
+function renderList() {
+  const ul=document.getElementById('q-list');
+  document.getElementById('q-count').textContent=questions.length;
+  if(!questions.length){ul.innerHTML='<li class="empty-state">Nu există încă nicio întrebare. Adaugă prima!</li>';return;}
+  const L=['A','B','C','D'];
+  ul.innerHTML=questions.map((q,i)=>{
+    const correctLabels = q.correct.length ? q.correct.map(ci=>L[ci]+'. '+q.answers[ci]).join(', ') : 'Niciuna';
+    return `<li class="q-item">
+      <div class="q-num">${i+1}</div>
+      <div class="q-text">
+        <strong>${q.q}</strong>
+        ${q.cat?`<br><small style="color:var(--gray)">${q.cat}</small>`:''}
+        <br><small style="color:var(--green)">✓ Corect: ${correctLabels}</small>
+        ${q.explanation?`<br><small style="color:var(--gold)">📖 Are explicație</small>`:''}
+      </div>
+      <div class="q-actions">
+        <button class="btn btn-sm btn-gold" onclick="editQ(${i})">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteQ(${i})">🗑</button>
+      </div>
+    </li>`;
+  }).join('');
+}
+
+// ---- QUIZ ----
+function startQuiz() {
+  if(!questions.length) return;
+  quizOrder=[...Array(questions.length).keys()].sort(()=>Math.random()-0.5);
+  currentQ=0; score=0; wrong=0; quizResults=[];
+  selectedAnswers=new Set(); confirmed=false;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const area=document.getElementById('quiz-area');
+  if(!questions.length){
+    area.innerHTML=`<div class="no-questions"><div class="icon">⚖️</div><h3>Nicio întrebare disponibilă</h3><p>Mergi la <strong>Administrare</strong> și adaugă întrebări.</p></div>`;
+    return;
+  }
+  if(!quizOrder.length) startQuiz();
+  if(currentQ>=quizOrder.length){renderResults();return;}
+
+  const q=questions[quizOrder[currentQ]];
+  const total=quizOrder.length;
+  const pct=Math.round((currentQ/total)*100);
+  const L=['A','B','C','D'];
+
+
+  selectedAnswers=new Set(); confirmed=false;
+
+  area.innerHTML=`
+    <div class="quiz-top">
+      <div>
+        <div class="page-title">Chestionar Drept</div>
+        <div class="page-subtitle">Selectează răspuns(urile) și confirmă</div>
+      </div>
+      <div class="quiz-score-bar">
+        <div class="score-badge"><div class="val" style="color:var(--green)">${score}</div><div class="lbl">Corecte</div></div>
+        <div class="score-badge"><div class="val" style="color:var(--red)">${wrong}</div><div class="lbl">Greșite</div></div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Întrebarea ${currentQ+1} din ${total}</span><span>${pct}% completat</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="question-card">
+      <div class="q-header">
+        <div class="q-badge">#${currentQ+1}</div>
+        ${q.cat?`<div class="q-category">${q.cat}</div>`:''}
+      </div>
+      <div class="question-text">${q.q}</div>
+      <ul class="answers-list">
+        ${q.answers.map((a,i)=>`<li><button class="answer-btn" id="btn-${i}" onclick="toggleAnswer(${i})"><span class="letter">${L[i]}</span><span>${a}</span></button></li>`).join('')}
+      </ul>
+      <div class="confirm-row">
+        <button class="btn btn-primary" id="btn-confirm" onclick="confirmAnswer()">Confirmă răspunsul →</button>
+      </div>
+      <div id="feedback"></div>
+      <div class="quiz-nav" id="quiz-nav" style="display:none">
+        <button class="btn btn-primary" onclick="nextQuestion()">
+          ${currentQ+1<total?'Următoarea întrebare →':'Vezi rezultatele 🏆'}
+        </button>
+      </div>
+    </div>`;
+}
+
+function toggleAnswer(i) {
+  if(confirmed) return;
+  const btn=document.getElementById('btn-'+i);
+  if(selectedAnswers.has(i)){selectedAnswers.delete(i);btn.classList.remove('selected');}
+  else{selectedAnswers.add(i);btn.classList.add('selected');}
+}
+
+function confirmAnswer() {
+  if(confirmed) return;
+  confirmed=true;
+  const q=questions[quizOrder[currentQ]];
+  const correctSet=new Set(q.correct);
+  const L=['A','B','C','D'];
+
+  document.getElementById('btn-confirm').disabled=true;
+  document.getElementById('btn-confirm').style.opacity='0.4';
+
+  // All-or-nothing scoring
+  const isExact=[...correctSet].every(i=>selectedAnswers.has(i)) &&
+                 [...selectedAnswers].every(i=>correctSet.has(i));
+
+  // Color the buttons:
+  // - correct answers → always green (show-correct)
+  // - wrongly selected → red (show-wrong)
+  // - rest → neutral
+  q.answers.forEach((_,i)=>{
+    const btn=document.getElementById('btn-'+i);
+    btn.onclick=null;
+    const isC=correctSet.has(i), isSel=selectedAnswers.has(i);
+    btn.classList.remove('selected');
+    if(isC)          btn.classList.add('show-correct');
+    else if(isSel)   btn.classList.add('show-wrong');
+    else             btn.classList.add('show-neutral');
+  });
+
+  if(isExact) score++; else wrong++;
+
+  // Build feedback HTML
+  const correctLabels = correctSet.size===0
+    ? 'Niciun răspuns nu era corect'
+    : [...correctSet].map(i=>`${L[i]}. ${q.answers[i]}`).join(', ');
+
+  const fb=document.getElementById('feedback');
+  let fbHtml;
+  if(isExact) {
+    fbHtml=`<div class="feedback-box correct">
+      <div class="feedback-header correct"><span class="feedback-icon">✅</span> Corect!</div>`;
+  } else {
+    fbHtml=`<div class="feedback-box wrong">
+      <div class="feedback-header wrong"><span class="feedback-icon">❌</span> Greșit — răspuns(urile) corecte: <strong>${correctLabels}</strong></div>`;
+  }
+  // Append explanation if exists
+  if(q.explanation) {
+    fbHtml+=`<div class="explanation-block">
+      <div class="expl-label">📖 Explicație</div>
+      <div class="expl-text">${q.explanation}</div>
+    </div>`;
+  }
+  fbHtml+=`</div>`;
+  fb.innerHTML=fbHtml;
+
+  // Save for end review
+  quizResults.push({
+    q: q.q, cat: q.cat||'',
+    isCorrect: isExact,
+    correctLabels,
+    explanation: q.explanation||'',
+    selected: [...selectedAnswers].map(i=>L[i]+'. '+q.answers[i])
+  });
+
+  document.getElementById('quiz-nav').style.display='flex';
+}
+
+function nextQuestion() { currentQ++; renderQuiz(); }
+
+function renderResults() {
+  const total=quizOrder.length;
+  const pct=Math.round((score/total)*100);
+  let emoji,title,msg;
+  if(pct>=90){emoji='🏆';title='Excelent!';msg='Cunoștințe juridice impecabile!';}
+  else if(pct>=70){emoji='🎓';title='Bine!';msg='Cunoști bine materia, mai exersează puțin.';}
+  else if(pct>=50){emoji='📚';title='Acceptabil';msg='Mai ai de învățat, dar ești pe drumul cel bun.';}
+  else{emoji='⚖️';title='Necesită studiu';msg='Revizuiește materia și încearcă din nou.';}
+
+  const reviewHTML = quizResults.map((r,idx)=>`
+    <div class="review-item ${r.isCorrect?'r-correct':'r-wrong'}">
+      <div class="review-item-header">
+        <span class="review-icon">${r.isCorrect?'✅':'❌'}</span>
+        <span class="review-q">${idx+1}. ${r.q}${r.cat?` <small style="color:var(--gray);font-weight:400">(${r.cat})</small>`:''}</span>
+      </div>
+      ${!r.isCorrect?`<div class="review-detail">Răspuns(uri) corecte: <strong>${r.correctLabels}</strong>${r.selected.length?` · Ai ales: ${r.selected.join(', ')}`:''}
+      </div>`:''}
+      ${r.explanation?`<div class="review-expl" style="padding-left:14px">
+        <div class="review-expl-label">📖 Explicație</div>
+        ${r.explanation}
+      </div>`:''}
+    </div>`).join('');
+
+  document.getElementById('quiz-area').innerHTML=`
+    <div class="results-card">
+      <div class="result-circle" style="--pct:${pct}%">
+        <div class="result-circle-inner">
+          <div class="result-pct">${pct}%</div>
+          <div class="result-sub">${score}/${total}</div>
+        </div>
+      </div>
+      <div style="font-size:2.5rem">${emoji}</div>
+      <div class="result-title">${title}</div>
+      <div class="result-msg">${msg}</div>
+      <div class="result-stats">
+        <div class="stat"><div class="n green">${score}</div><div class="t">Corecte</div></div>
+        <div class="stat"><div class="n red">${wrong}</div><div class="t">Greșite</div></div>
+        <div class="stat"><div class="n">${total}</div><div class="t">Total</div></div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="startQuiz()">🔄 Reia chestionarul</button>
+      </div>
+      <div class="review-list">
+        <div class="review-title">📋 Recapitulare răspunsuri</div>
+        ${reviewHTML}
+      </div>
+    </div>`;
+}
+
+// ---- INIT ----
+renderList(); renderQuiz();
+</script>
+</body>
+</html>
